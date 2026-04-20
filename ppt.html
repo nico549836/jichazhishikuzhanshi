@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>重新定义执法知识工作 - 市场监管智慧执法辅助系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background-color: #000;
+            color: #fff;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* 隐藏滚动条 */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* 幻灯片容器 */
+        .slide-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            perspective: 1000px;
+        }
+
+        /* 单页幻灯片基础样式 */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94), 
+                        transform 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            box-sizing: border-box;
+            transform: scale(0.95) translateY(20px);
+        }
+
+        /* 激活状态的幻灯片 */
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+            z-index: 10;
+        }
+
+        /* 上一页（退出）动画 */
+        .slide.prev {
+            transform: translateY(-100%);
+            opacity: 0;
+        }
+
+        /* 文字逐行浮现动画 */
+        .reveal-text span {
+            opacity: 0;
+            filter: blur(10px);
+            transform: translateY(20px);
+            display: inline-block;
+            transition: all 0.8s ease-out;
+        }
+        
+        .active .reveal-text span {
+            opacity: 1;
+            filter: blur(0);
+            transform: translateY(0);
+        }
+
+        /* 乔布斯式极简标题 */
+        .hero-title {
+            font-size: clamp(2rem, 8vw, 6rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+            text-align: center;
+            background: linear-gradient(to bottom, #ffffff, #a1a1aa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(1rem, 3vw, 1.5rem);
+            font-weight: 300;
+            color: #a1a1aa;
+            margin-top: 1.5rem;
+            letter-spacing: 0.1em;
+        }
+
+        /* 痛点列表样式 */
+        .pain-point {
+            border-left: 1px solid #333;
+            padding-left: 2rem;
+            margin-bottom: 2rem;
+            opacity: 0;
+            transform: translateX(-20px);
+            transition: all 0.6s ease-out;
+        }
+        
+        .active .pain-point {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* 导航提示 */
+        .nav-hint {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #555;
+            font-size: 0.8rem;
+            z-index: 50;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            height: 2px;
+            background: #fff;
+            width: 0%;
+            transition: width 0.3s ease;
+            z-index: 50;
+        }
+
+        /* 特殊效果：光晕 */
+        .glow-point {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(0,0,0,0) 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1s ease;
+        }
+        
+        .active .glow-point {
+            opacity: 1;
+        }
+
+        /* 数据展示卡片 */
+        .data-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 24px;
+            padding: 2rem;
+            text-align: center;
+            transition: transform 0.3s ease, background 0.3s ease;
+        }
+        
+        .data-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .data-number {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* 神经元网络动画背景 */
+        .neural-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        /* 引用样式 */
+        .quote {
+            font-size: 1.5rem;
+            font-weight: 300;
+            font-style: italic;
+            color: #e4e4e7;
+            border-left: 2px solid #fff;
+            padding-left: 2rem;
+            margin: 2rem 0;
+            max-width: 800px;
+            line-height: 1.6;
+        }
+
+        /* 场景卡片 */
+        .scenario-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0) 100%);
+            border-top: 1px solid rgba(255,255,255,0.2);
+            padding: 2rem;
+            border-radius: 12px;
+            margin: 1rem;
+            max-width: 300px;
+            transition: all 0.4s ease;
+        }
+        
+        .scenario-card:hover {
+            background: rgba(255,255,255,0.1);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 进度条 -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- 幻灯片容器 -->
+    <div class="slide-container" id="slideContainer">
+
+        <!-- Slide 1: 封面 -->
+        <div class="slide active" data-index="0">
+            <div class="glow-point" style="top: 20%; left: 30%;"></div>
+            <h1 class="hero-title reveal-text" data-delay="0">
+                重新定义<br>执法知识工作
+            </h1>
+            <p class="hero-subtitle reveal-text" data-delay="200">
+                智能，不止于检索。
+            </p>
+            <div class="mt-12 text-xs text-gray-600 tracking-widest uppercase reveal-text" data-delay="400">
+                市场监管智慧执法辅助系统
+            </div>
+        </div>
+
+        <!-- Slide 2: 致敬守护者 -->
+        <div class="slide" data-index="1">
+            <div class="absolute inset-0 bg-gradient-to-b from-black via-gray-900 to-black opacity-50"></div>
+            <div class="z-10 text-center">
+                <p class="text-sm text-gray-400 tracking-[0.3em] uppercase mb-4 reveal-text">They are the guardians</p>
+                <h2 class="text-4xl md:text-6xl font-light mb-6 reveal-text">
+                    他们，是市场的<span class="font-bold text-white">守护者</span>
+                </h2>
+                <p class="text-xl text-gray-400 font-light max-w-2xl mx-auto reveal-text">
+                    致敬全国市场监管执法人员
+                </p>
+            </div>
+            <!-- 模拟背景图效果 -->
+            <div class="absolute inset-0 z-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1450101499163-c8848c66ca85?q=80&w=2070&auto=format&fit=crop')] bg-cover bg-center mix-blend-overlay"></div>
+        </div>
+
+        <!-- Slide 3: 痛点 -->
+        <div class="slide" data-index="2">
+            <div class="max-w-4xl w-full px-8">
+                <h2 class="text-3xl md:text-5xl font-bold mb-12 text-left reveal-text">
+                    但今天，他们在<br>
+                    <span class="text-gray-500">"知识的废墟"</span>中工作
+                </h2>
+                
+                <div class="space-y-8">
+                    <div class="pain-point" style="transition-delay: 100ms;">
+                        <h3 class="text-xl font-medium text-white mb-2">法规与案例"断联"</h3>
+                        <p class="text-gray-400">切换窗口像在穿越时空，无法建立有效关联。</p>
+                    </div>
+                    <div class="pain-point" style="transition-delay: 200ms;">
+                        <h3 class="text-xl font-medium text-white mb-2">裁量标准"模糊"</h3>
+                        <p class="text-gray-400">同案不同罚，全凭个人经验，缺乏统一尺度。</p>
+                    </div>
+                    <div class="pain-point" style="transition-delay: 300ms;">
+                        <h3 class="text-xl font-medium text-white mb-2">学习成本"高昂"</h3>
+                        <p class="text-gray-400">新人需要半年才能独立执法，知识传承效率低下。</p>
+                    </div>
+                </div>
+
+                <div class="mt-16 quote reveal-text" style="transition-delay: 500ms;">
+                    "我们需要一个新的方向。一个不只是存储数据，而是理解关系的工具。"
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: One More Thing -->
+        <div class="slide" data-index="3">
+            <div class="text-center">
+                <p class="text-2xl md:text-4xl font-light text-gray-400 mb-8 reveal-text italic">
+                    One more thing...
+                </p>
+                <h1 class="text-5xl md:text-8xl font-bold mb-6 reveal-text bg-clip-text text-transparent bg-gradient-to-r from-white to-gray-500">
+                    市场监管<br>智慧执法辅助系统
+                </h1>
+                <p class="text-xl md:text-2xl text-blue-200 font-light tracking-wide reveal-text">
+                    一个会思考的知识图谱
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 5: 它不是什么/是什么 -->
+        <div class="slide" data-index="4">
+            <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-2 gap-12 items-center px-8">
+                <div class="space-y-8">
+                    <h2 class="text-gray-500 text-2xl font-light mb-8 reveal-text">它不是什么？</h2>
+                    <div class="pain-point border-l-red-900" style="transition-delay: 100ms;">
+                        <p class="text-gray-400 line-through decoration-red-500">传统的数据库</p>
+                        <span class="text-xs text-red-800 uppercase mt-1 block">那些已经过时了</span>
+                    </div>
+                    <div class="pain-point border-l-red-900" style="transition-delay: 200ms;">
+                        <p class="text-gray-400 line-through decoration-red-500">简单的搜索工具</p>
+                        <span class="text-xs text-red-800 uppercase mt-1 block">那只是最低标准</span>
+                    </div>
+                </div>
+                
+                <div class="bg-white/5 p-8 rounded-3xl border border-white/10 reveal-text" style="transition-delay: 400ms;">
+                    <h2 class="text-white text-3xl font-bold mb-6">它是：</h2>
+                    <p class="text-2xl md:text-4xl font-light leading-tight">
+                        一个<span class="text-blue-400 font-bold">懂法</span>、<br>
+                        <span class="text-blue-400 font-bold">懂案</span>、<br>
+                        <span class="text-blue-400 font-bold">懂裁量</span><br>
+                        的 AI 大脑。
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: 演示时刻 -->
+        <div class="slide" data-index="5">
+            <div class="max-w-4xl w-full text-center">
+                <h2 class="text-3xl md:text-5xl font-bold mb-16 reveal-text">它做了什么？</h2>
+                
+                <div class="bg-gray-900/50 backdrop-blur-xl rounded-2xl p-8 md:p-12 border border-gray-800 shadow-2xl reveal-text" style="transition-delay: 200ms;">
+                    <div class="flex flex-col md:flex-row items-center justify-center gap-4 text-lg md:text-2xl text-gray-300 mb-8">
+                        <span class="bg-blue-900/30 px-4 py-2 rounded-lg text-blue-300 border border-blue-800">输入违法事项</span>
+                        <span class="text-gray-600">→</span>
+                        <span class="animate-pulse text-white">AI 处理中...</span>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                        <div class="p-4 bg-black/40 rounded-xl border border-gray-700 hover:border-blue-500 transition-colors">
+                            <div class="text-blue-400 mb-2">📜</div>
+                            <div class="font-bold text-white">相关法条</div>
+                            <div class="text-xs text-gray-500 mt-1">精准依据</div>
+                        </div>
+                        <div class="p-4 bg-black/40 rounded-xl border border-gray-700 hover:border-blue-500 transition-colors">
+                            <div class="text-blue-400 mb-2">⚖️</div>
+                            <div class="font-bold text-white">典型案例</div>
+                            <div class="text-xs text-gray-500 mt-1">参照标准</div>
+                        </div>
+                        <div class="p-4 bg-black/40 rounded-xl border border-gray-700 hover:border-blue-500 transition-colors">
+                            <div class="text-blue-400 mb-2">⚠️</div>
+                            <div class="font-bold text-white">诉讼判决</div>
+                            <div class="text-xs text-gray-500 mt-1">风险提示</div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="mt-12 text-2xl md:text-3xl font-light text-white reveal-text" style="transition-delay: 400ms;">
+                    以前，你找知识。<br>
+                    <span class="font-bold text-blue-400">现在，知识找到你。</span>
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 7: 关联的力量 -->
+        <div class="slide" data-index="6">
+            <div class="text-center max-w-5xl">
+                <h2 class="text-4xl md:text-6xl font-bold mb-12 reveal-text">这就是"关联"的力量</h2>
+                
+                <!-- 简化的架构可视化 -->
+                <div class="relative h-64 md:h-96 w-full flex items-center justify-center reveal-text" style="transition-delay: 200ms;">
+                    <!-- 中心节点 -->
+                    <div class="absolute z-20 w-24 h-24 bg-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.3)] animate-pulse">
+                        <span class="text-black font-bold text-xs text-center">执法<br>人员</span>
+                    </div>
+                    
+                    <!-- 卫星节点 -->
+                    <div class="absolute top-0 left-1/4 w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center border border-gray-600" style="animation: float 3s ease-in-out infinite;">
+                        <span class="text-xs text-gray-300">法规</span>
+                    </div>
+                    <div class="absolute bottom-0 right-1/4 w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center border border-gray-600" style="animation: float 4s ease-in-out infinite;">
+                        <span class="text-xs text-gray-300">案例</span>
+                    </div>
+                    <div class="absolute top-1/4 right-10 w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center border border-gray-600" style="animation: float 3.5s ease-in-out infinite;">
+                        <span class="text-xs text-gray-300">诉讼</span>
+                    </div>
+                    <div class="absolute bottom-1/4 left-10 w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center border border-gray-600" style="animation: float 5s ease-in-out infinite;">
+                        <span class="text-xs text-gray-300">清单</span>
+                    </div>
+
+                    <!-- 连线 SVG -->
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none opacity-30">
+                        <line x1="50%" y1="50%" x2="25%" y2="10%" stroke="white" stroke-width="1" stroke-dasharray="5,5" />
+                        <line x1="50%" y1="50%" x2="75%" y2="90%" stroke="white" stroke-width="1" stroke-dasharray="5,5" />
+                        <line x1="50%" y1="50%" x2="90%" y2="25%" stroke="white" stroke-width="1" stroke-dasharray="5,5" />
+                        <line x1="50%" y1="50%" x2="10%" y2="75%" stroke="white" stroke-width="1" stroke-dasharray="5,5" />
+                    </svg>
+                </div>
+
+                <p class="text-xl md:text-2xl text-gray-300 font-light mt-8 reveal-text" style="transition-delay: 400ms;">
+                    我们把"信息孤岛"，变成了<span class="text-white font-bold">"知识星系"</span>。
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 8: 数据支柱 -->
+        <div class="slide" data-index="7">
+            <div class="text-center w-full max-w-6xl px-4">
+                <h2 class="text-3xl md:text-5xl font-bold mb-4 reveal-text">它已经足够强大</h2>
+                <p class="text-gray-500 mb-16 reveal-text">三大数据支柱</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="data-card reveal-text" style="transition-delay: 100ms;">
+                        <div class="text-4xl mb-4">📜</div>
+                        <div class="text-gray-400 text-sm uppercase tracking-wider mb-2">法律法规</div>
+                        <div class="data-number" data-target="5000">0</div>
+                        <div class="text-gray-500 text-sm mt-2">部（涵盖全领域）</div>
+                    </div>
+                    
+                    <div class="data-card reveal-text" style="transition-delay: 200ms;">
+                        <div class="text-4xl mb-4">⚖️</div>
+                        <div class="text-gray-400 text-sm uppercase tracking-wider mb-2">案例/诉讼</div>
+                        <div class="data-number" data-target="100">0</div>
+                        <div class="text-gray-500 text-sm mt-2">万件（真实裁量尺度）</div>
+                    </div>
+                    
+                    <div class="data-card reveal-text" style="transition-delay: 300ms;">
+                        <div class="text-4xl mb-4">📋</div>
+                        <div class="text-gray-400 text-sm uppercase tracking-wider mb-2">违法清单/动态</div>
+                        <div class="data-number" data-target="2000">0</div>
+                        <div class="text-gray-500 text-sm mt-2">项（实时更新）</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 记忆体 -->
+        <div class="slide" data-index="8">
+            <canvas id="neuralCanvas" class="neural-bg"></canvas>
+            <div class="z-10 text-center max-w-4xl">
+                <h2 class="text-4xl md:text-6xl font-bold mb-8 reveal-text">看看它的"记忆体"</h2>
+                
+                <div class="bg-black/60 backdrop-blur-md border border-gray-800 rounded-3xl p-8 md:p-12 reveal-text" style="transition-delay: 200ms;">
+                    <div class="flex flex-col md:flex-row justify-between items-end gap-8">
+                        <div class="text-left">
+                            <p class="text-gray-400 text-sm uppercase mb-2">数据总量增长</p>
+                            <div class="h-32 w-48 flex items-end gap-2">
+                                <div class="w-1/5 bg-gray-700 h-[20%] rounded-t transition-all duration-1000 hover:bg-white"></div>
+                                <div class="w-1/5 bg-gray-600 h-[40%] rounded-t transition-all duration-1000 hover:bg-white delay-75"></div>
+                                <div class="w-1/5 bg-gray-500 h-[60%] rounded-t transition-all duration-1000 hover:bg-white delay-150"></div>
+                                <div class="w-1/5 bg-gray-400 h-[85%] rounded-t transition-all duration-1000 hover:bg-white delay-200"></div>
+                                <div class="w-1/5 bg-white h-[95%] rounded-t shadow-[0_0_20px_rgba(255,255,255,0.5)] delay-300"></div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-gray-400 text-sm uppercase mb-2">数据关联网络</p>
+                            <div class="w-48 h-32 bg-gray-900 rounded-lg relative overflow-hidden border border-gray-800">
+                                <div class="absolute inset-0 opacity-50" style="background-image: radial-gradient(circle, #333 1px, transparent 1px); background-size: 10px 10px;"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="mt-12 text-xl md:text-2xl font-light italic text-gray-300 reveal-text" style="transition-delay: 400ms;">
+                    "每一份数据都不是孤立的，<br>它们已经'认识'了彼此。"
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 10: 未来愿景 -->
+        <div class="slide" data-index="9">
+            <div class="text-center max-w-6xl px-4">
+                <h2 class="text-3xl md:text-5xl font-bold mb-16 reveal-text">未来的执法是什么样的？</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="scenario-card reveal-text" style="transition-delay: 100ms;">
+                        <div class="text-3xl mb-4">📱</div>
+                        <h3 class="text-xl font-bold mb-2 text-blue-300">现场执法</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            手机拍一下商品条码，AI立刻提示：此品类近三月风险点、建议处罚幅度。
+                        </p>
+                    </div>
+                    
+                    <div class="scenario-card reveal-text" style="transition-delay: 200ms;">
+                        <div class="text-3xl mb-4">🖥️</div>
+                        <h3 class="text-xl font-bold mb-2 text-purple-300">案审辅助</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            法制审核员点一下按钮，系统自动比对全国同类案件，标出"您的裁量偏离度"。
+                        </p>
+                    </div>
+                    
+                    <div class="scenario-card reveal-text" style="transition-delay: 300ms;">
+                        <div class="text-3xl mb-4">🎓</div>
+                        <h3 class="text-xl font-bold mb-2 text-green-300">智能学习</h3>
+                        <p class="text-sm text-gray-400 leading-relaxed">
+                            新人说："我不懂虚假宣传"，系统生成一条专属学习路径。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: 终极目标 -->
+        <div class="slide" data-index="10">
+            <div class="text-center px-8">
+                <h1 class="text-4xl md:text-7xl font-bold leading-tight reveal-text">
+                    让每一位执法者，<br>
+                    都拥有<span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">"资深专家"</span>的智慧。
+                </h1>
+            </div>
+        </div>
+
+        <!-- Slide 12: Think Different / 致谢 -->
+        <div class="slide" data-index="11">
+            <div class="text-center">
+                <h1 class="text-6xl md:text-9xl font-bold mb-12 reveal-text tracking-tighter">
+                    Think Different.
+                </h1>
+                
+                <div class="max-w-2xl mx-auto reveal-text" style="transition-delay: 300ms;">
+                    <p class="text-xl md:text-2xl font-light text-gray-300 italic mb-12 border-t border-b border-gray-800 py-8">
+                        "我们无法改变过去的所有判决，<br>但我们可以改变未来每一个判决的依据。"
+                    </p>
+                    
+                    <div class="text-gray-500 text-sm tracking-[0.2em] uppercase">
+                        感谢您的聆听
+                    </div>
+                    <div class="mt-4 text-gray-600 text-xs">
+                        市场监管智慧执法辅助系统团队
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="nav-hint">
+        使用 ← → 方向键或点击翻页
+    </div>
+
+    <script>
+        // 幻灯片逻辑
+        const slides = document.querySelectorAll('.slide');
+        const progressBar = document.getElementById('progressBar');
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        function updateSlides() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'prev');
+                
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                    // 触发该页动画
+                    triggerAnimations(slide);
+                } else if (index < currentSlide) {
+                    slide.classList.add('prev');
+                }
+            });
+            
+            // 更新进度条
+            const progress = ((currentSlide + 1) / totalSlides) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function triggerAnimations(slide) {
+            // 数字增长动画
+            const numbers = slide.querySelectorAll('.data-number');
+            numbers.forEach(num => {
+                const target = parseInt(num.getAttribute('data-target'));
+                if (target) {
+                    animateNumber(num, target);
+                }
+            });
+        }
+
+        function animateNumber(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target.toLocaleString();
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current).toLocaleString();
+                }
+            }, 20);
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlides();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlides();
+            }
+        }
+
+        // 键盘事件
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                prevSlide();
+            }
+        });
+
+        // 点击事件
+        document.addEventListener('click', (e) => {
+            // 如果点击的不是交互元素，则翻页
+            if (!e.target.closest('a') && !e.target.closest('button')) {
+                const screenWidth = window.innerWidth;
+                if (e.clientX > screenWidth / 2) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+        });
+
+        // 触摸滑动支持
+        let touchStartX = 0;
+        let touchEndX = 0;
+
+        document.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchEndX = e.changedTouches[0].screenX;
+            handleSwipe();
+        });
+
+        function handleSwipe() {
+            if (touchEndX < touchStartX - 50) nextSlide();
+            if (touchEndX > touchStartX + 50) prevSlide();
+        }
+
+        // 初始化
+        updateSlides();
+
+        // 神经元网络背景动画 (Canvas)
+        const canvas = document.getElementById('neuralCanvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let particles = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * width;
+                    this.y = Math.random() * height;
+                    this.vx = (Math.random() - 0.5) * 0.5;
+                    this.vy = (Math.random() - 0.5) * 0.5;
+                    this.size = Math.random() * 2;
+                }
+                update() {
+                    this.x += this.vx;
+                    this.y += this.vy;
+                    if (this.x < 0 || this.x > width) this.vx *= -1;
+                    if (this.y < 0 || this.y > height) this.vy *= -1;
+                }
+                draw() {
+                    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            function initParticles() {
+                particles = [];
+                for (let i = 0; i < 50; i++) {
+                    particles.push(new Particle());
+                }
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                
+                // 连线
+                for (let i = 0; i < particles.length; i++) {
+                    for (let j = i + 1; j < particles.length; j++) {
+                        const dx = particles[i].x - particles[j].x;
+                        const dy = particles[i].y - particles[j].y;
+                        const distance = Math.sqrt(dx * dx + dy * dy);
+                        
+                        if (distance < 150) {
+                            ctx.beginPath();
+                            ctx.strokeStyle = `rgba(255,255,255,${0.1 - distance/1500})`;
+                            ctx.lineWidth = 0.5;
+                            ctx.moveTo(particles[i].x, particles[i].y);
+                            ctx.lineTo(particles[j].x, particles[j].y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+
+                particles.forEach(p => {
+                    p.update();
+                    p.draw();
+                });
+                
+                requestAnimationFrame(animate);
+            }
+
+            window.addEventListener('resize', resize);
+            resize();
+            initParticles();
+            animate();
+        }
+
+        // 添加CSS动画关键帧
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0%, 100% { transform: translateY(0px); }
+                50% { transform: translateY(-20px); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
