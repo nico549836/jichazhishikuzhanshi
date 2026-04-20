@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>裁量标准</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        
+        /* 页面头部 */
+        .header {
+            background: linear-gradient(135deg, #1e5799 0%, #2989d8 50%, #207cca 100%);
+            color: white;
+            padding: 32px 40px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 20px rgba(30, 87, 153, 0.3);
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        
+        /* 数据表格区域 */
+        .table-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            overflow: hidden;
+        }
+        
+        .table-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        /* 选项卡 */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: #f0f4f8;
+            padding: 4px;
+            border-radius: 8px;
+        }
+        
+        .tab-item {
+            padding: 8px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #666;
+            border: none;
+            background: transparent;
+        }
+        
+        .tab-item:hover {
+            color: #1e5799;
+        }
+        
+        .tab-item.active {
+            background: white;
+            color: #1e5799;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .search-input {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            width: 200px;
+            transition: all 0.3s ease;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #1e5799;
+            box-shadow: 0 0 0 3px rgba(30, 87, 153, 0.1);
+        }
+        
+        .btn-search {
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid #1e5799;
+            background: white;
+            color: #1e5799;
+        }
+        
+        .btn-search:hover {
+            background: #1e5799;
+            color: white;
+        }
+        
+        .btn {
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #1e5799 0%, #2989d8 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(30, 87, 153, 0.3);
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1400px;
+        }
+        
+        th {
+            background: #f8fafc;
+            padding: 14px 16px;
+            text-align: left;
+            font-weight: 600;
+            color: #1e5799;
+            font-size: 14px;
+            border-bottom: 2px solid #e3e8ee;
+            white-space: nowrap;
+        }
+        
+        td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+            line-height: 1.6;
+            vertical-align: middle;
+        }
+        
+        tr:hover {
+            background: #f8fafc;
+        }
+        
+        .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .tag-light { background: #e3f2fd; color: #1565c0; }
+        .tag-normal { background: #fff3e0; color: #e65100; }
+        .tag-heavy { background: #fce4ec; color: #c2185b; }
+        .tag-reduce { background: #e8f5e9; color: #2e7d32; }
+        
+        /* 弹窗遮罩 */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal-overlay.active {
+            display: flex;
+        }
+        
+        /* 弹窗 */
+        .modal {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 520px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            padding: 24px 28px;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+        
+        .modal-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: #f5f5f5;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            color: #666;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .modal-close:hover {
+            background: #e0e0e0;
+            color: #333;
+        }
+        
+        .modal-body {
+            padding: 32px 28px;
+        }
+        
+        /* 拖拽上传区域 */
+        .upload-area {
+            border: 2px dashed #1e5799;
+            border-radius: 12px;
+            padding: 48px 24px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: #f8fafc;
+        }
+        
+        .upload-area:hover,
+        .upload-area.dragover {
+            background: #e3f2fd;
+            border-color: #1565c0;
+        }
+        
+        .upload-icon {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 16px;
+            background: linear-gradient(135deg, #1e5799 0%, #2989d8 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .upload-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: white;
+        }
+        
+        .upload-text {
+            font-size: 16px;
+            color: #333;
+            margin-bottom: 8px;
+        }
+        
+        .upload-hint {
+            font-size: 13px;
+            color: #999;
+        }
+        
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        
+        /* 文件信息 */
+        .file-info {
+            margin-top: 20px;
+            padding: 16px;
+            background: #f8fafc;
+            border-radius: 8px;
+            display: none;
+        }
+        
+        .file-info.show {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .file-icon {
+            width: 40px;
+            height: 40px;
+            background: #1e5799;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .file-icon svg {
+            width: 20px;
+            height: 20px;
+            fill: white;
+        }
+        
+        .file-details {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-size: 14px;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .file-size {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .modal-footer {
+            padding: 20px 28px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+        
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+        
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-confirm {
+            background: linear-gradient(135deg, #1e5799 0%, #2989d8 100%);
+            color: white;
+        }
+        
+        .btn-confirm:hover {
+            box-shadow: 0 4px 12px rgba(30, 87, 153, 0.3);
+        }
+        
+        /* 分页 */
+        .pagination {
+            padding: 20px 24px;
+            border-top: 1px solid #eee;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .page-info {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .page-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .page-btn {
+            min-width: 36px;
+            height: 36px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover {
+            border-color: #1e5799;
+            color: #1e5799;
+        }
+        
+        .page-btn.active {
+            background: #1e5799;
+            color: white;
+            border-color: #1e5799;
+        }
+        
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .container {
+                padding: 16px;
+            }
+            
+            .header {
+                padding: 24px;
+                text-align: center;
+            }
+            
+            .header h1 {
+                font-size: 22px;
+            }
+            
+            .table-header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: stretch;
+            }
+            
+            .header-right {
+                flex-direction: column;
+                width: 100%;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .modal {
+                margin: 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 页面头部 -->
+        <div class="header">
+            <h1>裁量标准</h1>
+        </div>
+        
+        <!-- 数据表格 -->
+        <div class="table-section">
+            <div class="table-header">
+                <div class="tabs">
+                    <button class="tab-item active" onclick="switchTab(this, 'guangdong')">广东省省级裁量标准</button>
+                    <button class="tab-item" onclick="switchTab(this, 'shenzhen')">深圳市裁量标准</button>
+                </div>
+                <div class="header-right">
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="搜索违法行为..." id="searchInput">
+                        <button class="btn-search" onclick="doSearch()">搜索</button>
+                    </div>
+                    <button class="btn btn-primary" onclick="openImportModal()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+                        </svg>
+                        导入数据
+                    </button>
+                </div>
+            </div>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="width:60px">序号</th>
+                            <th style="width:180px">违法行为</th>
+                            <th style="width:200px">设定依据</th>
+                            <th style="width:200px">处罚种类及幅度</th>
+                            <th style="width:80px">裁量阶次</th>
+                            <th style="width:240px">适用条件</th>
+                            <th style="width:240px">处罚标准</th>
+                            <th style="width:140px">实施主体</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <tr>
+                            <td rowspan="3">1</td>
+                            <td rowspan="3">生产假冒、伪劣商品的；销售假冒、伪劣商品的</td>
+                            <td rowspan="3">第三十九条 生产假冒、伪劣商品的，由市场监管部门或者其他有关职能部门强制其停止生产...</td>
+                            <td rowspan="3">强制其停止生产，没收假冒、伪劣商品及制作、加工的工具、设备和原材料...</td>
+                            <td><span class="tag tag-light">从轻</span></td>
+                            <td>涉案商品尚未售出或全部召回，货值金额5万元以下，及时改正。</td>
+                            <td>强制其停止生产，没收假冒、伪劣商品及制作、加工的工具、设备和原材料。</td>
+                            <td rowspan="3">县级以上市场监督管理部门</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-normal">一般</span></td>
+                            <td>涉案货值金额5万元以上10万元以下，未造成危害后果或危害后果轻微。</td>
+                            <td>强制其停止生产，没收假冒、伪劣商品及制作、加工的工具、设备和原材料，没收违法所得...</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-heavy">从重</span></td>
+                            <td>涉案货值金额10万元以上；对人体健康和人身、财产安全造成严重危害后果...</td>
+                            <td>强制其停止生产，没收假冒、伪劣商品及制作、加工的工具、设备和原材料，没收违法所得...</td>
+                        </tr>
+                        <tr>
+                            <td rowspan="2">2</td>
+                            <td rowspan="2">生产销售假冒、伪劣的食品、饮料、酒、药品、化妆品...</td>
+                            <td rowspan="2">第四十条 生产下列假冒、伪劣商品的，由市场监管部门或者其他有关职能部门强制其停止生产...</td>
+                            <td rowspan="2">强制其停止生产，没收假冒、伪劣商品及制作、加工的工具、设备和原材料...</td>
+                            <td><span class="tag tag-light">从轻</span></td>
+                            <td>涉案货值金额不足1万元，及时改正，未造成危害后果。</td>
+                            <td>强制其停止生产，没收假冒、伪劣商品及制作、加工的工具、设备和原材料，没收违法所得。</td>
+                            <td rowspan="2">县级以上市场监督管理部门</td>
+                        </tr>
+                        <tr>
+                            <td><span class="tag tag-normal">一般</span></td>
+                            <td>涉案货值金额5万元以上10万元以下，未造成危害后果或危害后果轻微。</td>
+                            <td>强制其停止生产，没收假冒、伪劣商品及制作、加工的工具、设备和原材料，没收违法所得...</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>生产、销售假冒、伪劣商品及为生产、销售假冒、伪劣商品提供条件和服务的</td>
+                            <td>第四十一条 对生产、销售假冒、伪劣商品及为生产、销售假冒、伪劣商品提供条件和服务的单位...</td>
+                            <td>处一万元以上十万元以下罚款，并由有关部门给予处分...</td>
+                            <td><span class="tag tag-reduce">减轻</span></td>
+                            <td>生产、销售假冒、伪劣商品的单位的法定代表人或者主要负责人：涉案商品的货值金额不足1万元...</td>
+                            <td>处0.3万元罚款。</td>
+                            <td>县级以上市场监督管理部门</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>质量检验人员为假冒、伪劣商品签发合格证或者明知是假冒、伪劣商品而验收的</td>
+                            <td>第四十二条 质量检验人员为假冒、伪劣商品签发合格证或者明知是假冒、伪劣商品而验收的...</td>
+                            <td>没收违法所得，由市场监管部门处一万元以上三万元以下罚款...</td>
+                            <td><span class="tag tag-light">从轻</span></td>
+                            <td>涉案货值金额3万元以上9万元以下，及时改正，未造成危害后果。</td>
+                            <td>没收违法所得，由市场监管部门处1万元以上1.6万元以下罚款，并由有关部门给予处分。</td>
+                            <td>县级以上市场监督管理部门</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>销售单位的采购人员故意采购假冒、伪劣商品的</td>
+                            <td>第四十三条 销售单位的采购人员故意采购假冒、伪劣商品的...</td>
+                            <td>没收违法所得，处采购金额百分之十至百分之二十罚款，但是罚款最低不得少于一万元。</td>
+                            <td><span class="tag tag-heavy">从重</span></td>
+                            <td>采购金额15万元以上；对人体健康和人身、财产安全造成严重危害后果...</td>
+                            <td>没收违法所得，处采购金额17%至20%罚款，但是罚款最低不得少于1万元。</td>
+                            <td>县级以上市场监督管理部门</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <div class="page-info">共 <span id="totalRecords">8</span> 条记录</div>
+                <div class="page-buttons">
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 导入弹窗 -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title">导入数据</div>
+                <button class="modal-close" onclick="closeImportModal()">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="upload-area" id="uploadArea">
+                    <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple>
+                    <div class="upload-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z"/>
+                        </svg>
+                    </div>
+                    <div class="upload-text">拖拽文件到此处或点击上传</div>
+                    <div class="upload-hint">支持 .xlsx, .xls, .csv 格式</div>
+                </div>
+                <div class="file-info" id="fileInfo">
+                    <div class="file-icon">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/>
+                        </svg>
+                    </div>
+                    <div class="file-details">
+                        <div class="file-name" id="fileName">文件名.xlsx</div>
+                        <div class="file-size" id="fileSize">123 KB</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeImportModal()">取消</button>
+                <button class="btn btn-confirm" id="confirmBtn" onclick="confirmImport()">确认导入</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let selectedFile = null;
+        
+        // 选项卡切换
+        function switchTab(el, type) {
+            document.querySelectorAll('.tab-item').forEach(tab => tab.classList.remove('active'));
+            el.classList.add('active');
+            // 两个选项卡内容相同，暂不做数据切换
+        }
+        
+        // 打开导入弹窗
+        function openImportModal() {
+            document.getElementById('importModal').classList.add('active');
+            resetUpload();
+        }
+        
+        // 关闭导入弹窗
+        function closeImportModal() {
+            document.getElementById('importModal').classList.remove('active');
+            resetUpload();
+        }
+        
+        // 重置上传状态
+        function resetUpload() {
+            selectedFile = null;
+            document.getElementById('fileInfo').classList.remove('show');
+            document.getElementById('fileInput').value = '';
+        }
+        
+        // 上传区域交互
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+        
+        // 处理文件
+        function handleFile(file) {
+            const validTypes = ['.xlsx', '.xls', '.csv'];
+            const fileExt = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+            
+            if (!validTypes.includes(fileExt)) {
+                alert('请上传 Excel 或 CSV 格式的文件');
+                return;
+            }
+            
+            selectedFile = file;
+            document.getElementById('fileName').textContent = file.name;
+            document.getElementById('fileSize').textContent = formatFileSize(file.size);
+            document.getElementById('fileInfo').classList.add('show');
+        }
+        
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+        
+        // 确认导入
+        function confirmImport() {
+            if (!selectedFile) {
+                alert('请先选择要导入的文件');
+                return;
+            }
+            
+            alert('导入成功！文件：' + selectedFile.name);
+            closeImportModal();
+        }
+        
+        // 搜索功能
+        function doSearch() {
+            const keyword = document.getElementById('searchInput').value.toLowerCase();
+            const rows = document.querySelectorAll('#tableBody tr');
+            
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(keyword) ? '' : 'none';
+            });
+        }
+        
+        // 回车搜索
+        document.getElementById('searchInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                doSearch();
+            }
+        });
+        
+        // 点击遮罩关闭弹窗
+        document.getElementById('importModal').addEventListener('click', (e) => {
+            if (e.target === document.getElementById('importModal')) {
+                closeImportModal();
+            }
+        });
+    </script>
+</body>
+</html>
